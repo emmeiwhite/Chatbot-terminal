@@ -17,7 +17,8 @@ export async function getGroqChatCompletion() {
       },
       {
         role: 'user',
-        content: 'When was iphone 16 launched?'
+        // content: 'When was iphone 16 launched?'
+        content: 'What is the current weather in Delhi?'
       }
     ],
     model: 'openai/gpt-oss-20b',
