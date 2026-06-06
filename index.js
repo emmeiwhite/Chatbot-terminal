@@ -1,6 +1,9 @@
 import Groq from 'groq-sdk'
+import { tavily } from '@tavily/core'
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
+
+const tvly = tavily({ apiKey: process.env.TAVITY_API_KEY })
 
 export async function main() {
   const chatCompletion = await getGroqChatCompletion()
@@ -77,5 +80,9 @@ main()
 async function webSearch({ query }) {
   // Here we'll do Tavily API call
   console.log('Calling web search...')
+
+  const response = await tvly.search(query)
+
+  const finalResult = response.results.map(result => result.content).join('\n\n')
   return 'Iphone was launched on  20 September 2024'
 }
