@@ -6,12 +6,29 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
 const tvly = tavily({ apiKey: process.env.TAVITY_API_KEY })
 
 export async function main() {
-  const chatCompletion = await getGroqChatCompletion()
-  // console.log(chatCompletion?.choices[0]?.message)
-  // Print the completion returned by the LLM.
-  // console.log(JSON.stringify(chatCompletion.choices[0]?.message || ''))
+  /** --- We are keeping the message variable outside the to push results on to it for subsequent
+   * responses to be added for history. We have to reuse it--- */
+  const messages = [
+    {
+      role: 'system',
+      content: `You are a smart personal assistant who answers the asked questions.
+          You have access to the following tools:
+          1. webSearch({query}:{query:string}) // Search the realtime data and latest information from the internet
+        `
+    },
+    {
+      role: 'user',
+      content: 'When was iphone 16 launched?'
+      // content: 'What is the current weather in Delhi?'
+    }
+  ]
 
-  const toolCalls = chatCompletion?.choices[0]?.message.tool_calls // until tool_calling is happening, we'll have .tool_calls
+  const chatCompletion = await getGroqChatCompletion(messages) // passing messages downwards
+
+  // Maintaining message history
+  messages.push(chatCompletion.choices[0].message)
+
+  const toolCalls = chatCompletion?.choices[0]?.message.tool_calls // call until tool_calling is happening, we'll have .tool_calls
 
   // When the toolCalls have stopped and the agent has generated the final answer
   if (!toolCalls) {
@@ -20,36 +37,45 @@ export async function main() {
   }
 
   for (let tool of toolCalls) {
-    console.log('tool', tool)
     const functionName = tool.function.name
     const functionArgs = tool.function.arguments
 
     // Now, we make the function call
     if (functionName === 'webSearch') {
       const toolResult = await webSearch(JSON.parse(functionArgs))
-      console.log('Tool result: ', toolResult)
+      // adding the tool call result to the messages (once again)
+      messages.push({
+        tool_call_id: tool.id,
+        role: 'tool',
+        name: functionName,
+        content: toolResult
+      })
+      /** Now, our messages array has a full history */
+
+      console.log('Messages with pushed item:')
+      console.log(messages)
+
+      /** With this updates message history, we'll need to call the LLM again */
+
+      const chatCompletion2 = await getGroqChatCompletion(messages) // passing messages downwards
+
+      console.log('THE FINAL RESULT USING TOOL CALLING IS: ')
+      console.log(chatCompletion2?.choices[0]?.message) // ** The Final Result by managining proper history of the messages **
     }
   }
+
+  // The first function call ends after the above loop executes.
+  /** IMPORTANT:
+   *  Now, once we have the toolResult, we must
+   * fed it back to the LLM so that it uses this information to generate the final Result!
+   */
 }
 
-export async function getGroqChatCompletion() {
+export async function getGroqChatCompletion(messages) {
   return groq.chat.completions.create({
     model: 'openai/gpt-oss-20b',
     temperature: 0,
-    messages: [
-      {
-        role: 'system',
-        content: `You are a smart personal assistant who answers the asked questions.
-          You have access to the following tools:
-          1. webSearch({query}:{query:string}) // Search the realtime data and latest information from the internet
-        `
-      },
-      {
-        role: 'user',
-        content: 'When was iphone 16 launched?'
-        // content: 'What is the current weather in Delhi?'
-      }
-    ],
+    messages: messages,
     tools: [
       {
         type: 'function',
@@ -84,5 +110,6 @@ async function webSearch({ query }) {
   const response = await tvly.search(query)
 
   const finalResult = response.results.map(result => result.content).join('\n\n')
-  return 'Iphone was launched on  20 September 2024'
+
+  return finalResult
 }
