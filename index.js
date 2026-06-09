@@ -16,11 +16,12 @@ export async function getGroqChatCompletion() {
     messages: [
       {
         role: 'system',
-        content: 'You are John! You answer the questions asked to you'
+        content: 'You are John! You answer the questions being directed at you.'
       },
       {
         role: 'user',
-        content: 'When was iphone 16 launched?'
+        content: 'What is the current weather like in Delhi?'
+        // 'When was iphone 16 launched?'
       }
     ]
   })

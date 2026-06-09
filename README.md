@@ -2,7 +2,7 @@
 
 Once we perform the tool Call, we have to feed the content back to the LLM and after that the LLM will provide the result.
 
----> Prompt [LLM] ---> Result
+Prompt ---> [LLM] ---> Result
 
 ```js
             v ^
