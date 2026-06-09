@@ -23,8 +23,36 @@ export async function getGroqChatCompletion() {
         content: 'What is the current weather like in Delhi?'
         // 'When was iphone 16 launched?'
       }
-    ]
+    ],
+    tools: [
+      {
+        type: 'function',
+        function: {
+          name: 'webSearch',
+          description: 'Search the latest information and realtime data on the internet.',
+          parameters: {
+            // JSON Schema object
+            type: 'object',
+            properties: {
+              query: {
+                type: 'string',
+                description: 'The search query to perform the search on.'
+              }
+            },
+            required: ['query']
+          }
+        }
+      }
+    ],
+    tool_choice: 'auto'
   })
 }
 
 main()
+
+/** Tools to be used in our project — functions that LLM will call whenever LLM needs to perform the tasks it has no knowledge about, like realtime data or information after knowledge cut-off */
+
+function webSearch({ query }) {
+  // We'll use Tavily to make web search
+  return 'iphone 16 was launched in September 20, 2024'
+}

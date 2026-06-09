@@ -42,3 +42,49 @@ Prompt ---> [LLM] ---> Result
 
 So, the result of the Web Search is to be fed again to the LLM.
 Which in turn means: We got to make another API call to the LLM.
+
+Tool use link in Groq: https://console.groq.com/docs/tool-use/overview
+
+```js
+// Sample request body with tool definitions and messages
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_weather",
+        "description": "Get current weather for a location",
+        "parameters": {
+          // JSON Schema object
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "string",
+              "description": "City and state, e.g. San Francisco, CA"
+            },
+            "unit": {
+              "type": "string",
+              "enum": ["celsius", "fahrenheit"]
+            }
+          },
+          "required": ["location"]
+        }
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a weather assistant. Respond to the user question and use tools if needed to answer the query."
+    },
+    {
+      "role": "user",
+      "content": "What's the weather in San Francisco?"
+    }
+  ],
+}
+
+/**
+ * This is how we tell the LLM, which tool to use (or which function to call and with which parameter. The Paramet to execute will obviously come from the LLM - as it is the LLM which has received the user prompt in the first place.
+ * **/
+```
