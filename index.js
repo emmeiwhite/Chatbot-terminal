@@ -16,7 +16,9 @@ export async function getGroqChatCompletion() {
     messages: [
       {
         role: 'system',
-        content: 'You are John! You answer the questions being directed at you.'
+        content: `You are a smart personal assistant who answers the asked questions.
+        You have access to the following tools:
+        1. webSearch({query}:{query:string}) // Search the latest information and realtime data on the internet.`
       },
       {
         role: 'user',
