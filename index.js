@@ -1,7 +1,10 @@
 // REVISION TIME
 import Groq from 'groq-sdk'
+import { tavily } from '@tavily/core'
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
+
+const tvly = tavily({ apiKey: process.env.TAVILY_API_KEY })
 
 export async function main() {
   const chatCompletion = await getGroqChatCompletion()
@@ -26,7 +29,7 @@ export async function main() {
 
     if (functionName === 'webSearch') {
       const toolResult = await webSearch(JSON.parse(functionArgs))
-      console.log('Tool Result: ', toolResult)
+      // console.log('Tool Result: ', toolResult)
     }
   }
 }
@@ -75,9 +78,12 @@ export async function getGroqChatCompletion() {
 
 /** Tools to be used in our project — functions that LLM will call whenever LLM needs to perform the tasks it has no knowledge about, like realtime data or information after knowledge cut-off */
 
-function webSearch({ query }) {
+async function webSearch({ query }) {
   // We'll use Tavily to make web search
   console.log('Calling webSearch ...')
+
+  const response = await tvly.search(query)
+  console.log(response)
   return 'iphone 16 was launched in September 20, 2024'
 }
 
