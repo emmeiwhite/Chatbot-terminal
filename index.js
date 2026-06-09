@@ -7,11 +7,22 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
 const tvly = tavily({ apiKey: process.env.TAVILY_API_KEY })
 
 export async function main() {
-  const chatCompletion = await getGroqChatCompletion()
-  // Print the completion returned by the LLM.
-  // console.log(JSON.stringify(chatCompletion.choices[0]?.message, null, 2))
+  const messages = [
+    {
+      role: 'system',
+      content: `You are a smart personal assistant who answers the asked questions.
+        You have access to the following tools:
+        1. webSearch({query}:{query:string}) // Search the latest information and realtime data on the internet.`
+    },
+    {
+      role: 'user',
+      content: 'When was iphone 16 launched?'
+      // 'When was iphone 16 launched?'
+      // 'What is the current weather like in Delhi?'
+    }
+  ]
 
-  /** --- Checking if tool_calls have stopped! --- */
+  const chatCompletion = await getGroqChatCompletion(messages)
 
   const toolCalls = chatCompletion.choices[0]?.message?.tool_calls
 
@@ -32,26 +43,18 @@ export async function main() {
       // console.log('Tool Result: ', toolResult)
     }
   }
+
+  /** Add assistant message to the message history */
+
+  messages.push(chatCompletion.choices[0].message)
+  // console.log(messages)
 }
 
-export async function getGroqChatCompletion() {
+export async function getGroqChatCompletion(messages) {
   return groq.chat.completions.create({
     model: 'openai/gpt-oss-20b',
     temperature: 0,
-    messages: [
-      {
-        role: 'system',
-        content: `You are a smart personal assistant who answers the asked questions.
-        You have access to the following tools:
-        1. webSearch({query}:{query:string}) // Search the latest information and realtime data on the internet.`
-      },
-      {
-        role: 'user',
-        content: 'When was iphone 16 launched?'
-        // 'When was iphone 16 launched?'
-        // 'What is the current weather like in Delhi?'
-      }
-    ],
+    messages: messages,
     tools: [
       {
         type: 'function',
@@ -83,8 +86,11 @@ async function webSearch({ query }) {
   console.log('Calling webSearch ...')
 
   const response = await tvly.search(query)
-  console.log(response)
-  return 'iphone 16 was launched in September 20, 2024'
+
+  // const toolResult = response?.results.map(obj => obj.content).join('\n\n')
+
+  const toolResult = response.results.map(obj => obj.content).join('\n\n')
+  return toolResult
 }
 
 main()
