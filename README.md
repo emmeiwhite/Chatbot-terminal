@@ -8,9 +8,23 @@ Industry has already build some tools specifically for LLMs:
 
 - serper.dev
 - Brave Search API
-- Tavily : For agentic AI majority of techies are using this tool for Generative AI products.
+- Tavily : For agentic AI majority of techies are using this tool for Generative AI products. We'll also use tavily.
 
 # Tool Calling
+
+A tool call is nothing but a function call.
+
+# So What is a tool?
+
+A tool is simply a function that we create and tell the LLM to execute the function whenever it needs to say make a web search (use webSearch() function or tool for that). And we also describe in detail how to call that function as well.
+
+```js
+async function webSearch({ query }) {
+  // here we will do a tavily API call
+
+  return 'iphone 16 was launched in September 20, 2024'
+}
+```
 
 Once we perform the tool Call, we have to feed the content back to the LLM and after that the LLM will provide the result.
 
