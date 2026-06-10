@@ -17,7 +17,7 @@ export async function main() {
     },
     {
       role: 'user',
-      content: 'What is the temperature in Delhi today?'
+      content: 'Hi!'
       // 'When was iphone 16 launched?'
       // 'What is the current weather like in Delhi?'
     }
