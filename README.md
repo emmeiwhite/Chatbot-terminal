@@ -88,3 +88,5 @@ Tool use link in Groq: https://console.groq.com/docs/tool-use/overview
  * This is how we tell the LLM, which tool to use (or which function to call and with which parameter. The Paramet to execute will obviously come from the LLM - as it is the LLM which has received the user prompt in the first place.
  * **/
 ```
+
+# Points about Tool Calling
