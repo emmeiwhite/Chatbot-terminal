@@ -16,7 +16,7 @@ A tool call is nothing but a function call.
 
 # So What is a tool?
 
-A tool is simply a function that we create and tell the LLM to execute the function whenever it needs to say make a web search (use webSearch() function or tool for that). And we also describe in detail how to call that function as well.
+A tool is simply a function that we create and tell the LLM to execute the function whenever it needs to, say, make a web search (use webSearch() function or tool for that). And we also describe in detail how to call that function as well.
 
 ```js
 async function webSearch({ query }) {

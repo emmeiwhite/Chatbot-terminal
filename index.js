@@ -21,6 +21,7 @@ export async function main() {
       content: `You are a smart personal assistant who answers the asked questions.
         You have access to the following tools:
         1. webSearch({query}:{query:string}) // Search the latest information and realtime data on the internet.
+        2. weatherTool({query}:{query:string}) // Get the weather of a location.
         current date and time: ${new Date().toUTCString()}`
     }
     // {
@@ -75,6 +76,8 @@ export async function main() {
         }
       }
     }
+
+    console.log('Chat History: ', messages)
   }
 
   rl.close() // release the resource
@@ -103,6 +106,24 @@ export async function getGroqChatCompletion(messages) {
             required: ['query']
           }
         }
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'weatherTool',
+          description: 'Return the weather of a specific location',
+          parameters: {
+            // JSON Schema object
+            type: 'object',
+            properties: {
+              query: {
+                type: 'string',
+                description: 'The Location to find the weather of.'
+              }
+            },
+            required: ['query']
+          }
+        }
       }
     ],
     tool_choice: 'auto'
@@ -116,6 +137,12 @@ async function webSearch({ query }) {
 
   const toolResult = response.results.map(obj => obj.content).join('\n\n')
   return toolResult
+}
+
+async function weatherTool({ query }) {
+  console.log('Calling weather tool ...')
+
+  return 'Good'
 }
 
 main()
